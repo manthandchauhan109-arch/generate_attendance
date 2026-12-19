@@ -1,16 +1,17 @@
 # Attendance App
 
-A simple web app built with Python, [Streamlit](https://streamlit.io/), and [Pandas](https://pandas.pydata.org/) to record student attendance entries and save them to a local CSV file (`attendance.csv`).
+A simple web app built with Python, [Streamlit](https://streamlit.io/), and [Pandas](https://pandas.pydata.org/) to record student attendance entries with automatic date stamping and save them to a local CSV file (`attendance.csv`).
 
 ## Features
 
 - Clean Streamlit form with inputs for:
-  - **Attendance ID** (minimum `100`)
-  - **Roll Number** (integer, minimum `1`)
-  - **Student Name** (required)
-- Automatically creates `attendance.csv` on the first submission if it does not already exist.
-- Prepends each newly added record to the top of the table and saves without extra index columns (`index=False`).
-- Validates inputs before saving and displays clear success or error feedback along with the updated attendance table.
+  - **Attendance id** (integer, minimum `100`, checked for duplicates)
+  - **Roll no** (integer, minimum `1`)
+  - **Student name** (required)
+- Automatically stamps today's date (`date.today().isoformat()`) on each new record.
+- Safely loads `attendance.csv` via `load_attendance()` — returns an empty DataFrame if the file is missing or empty, and creates `attendance.csv` on the first submission.
+- Prevents duplicate `Attendance id` values and saves without extra index columns (`index=False`).
+- Displays success/error feedback and renders the updated attendance table with `st.dataframe`.
 
 ## Project Structure
 
@@ -47,13 +48,3 @@ generate_attendance/
    ```
 
 4. Open the local URL shown in your terminal (usually `http://localhost:8501`) in a browser.
-
-## Fixes Applied
-
-Compared to the initial draft snippet, the following issues were fixed so the app runs cleanly:
-- Replaced invalid `st.bigint_input("rollno")` with `st.number_input("Roll Number", min_value=1, step=1)`.
-- Fixed `st.text.input("student name")` typo to `st.text_input("Student Name")`.
-- Unified reading and writing to `attendance.csv` via `load_attendance()` so the app no longer crashes when `rollno.csv` is missing.
-- Added `index=False` to `to_csv("attendance.csv", index=False)`.
-- Renamed `id` variable to `attendance_id` to avoid shadowing Python's built-in `id()`.
-- Added success feedback and an updated table view after saving.

@@ -1,43 +1,45 @@
 import os
+from datetime import date
+
 import streamlit as st
 import pandas as pd
 
 CSV_FILE = "attendance.csv"
-COLUMNS = ["id", "rollno", "name"]
+COLUMNS = ["id", "rollno", "name", "date"]
 
 
 def load_attendance():
-    """Load existing attendance records from CSV, or return an empty DataFrame."""
-    if os.path.exists(CSV_FILE):
+    """Read existing attendance; return an empty table if the file is missing/empty."""
+    if os.path.exists(CSV_FILE) and os.path.getsize(CSV_FILE) > 0:
         return pd.read_csv(CSV_FILE)
     return pd.DataFrame(columns=COLUMNS)
 
 
-# Read existing attendance data
 attendance_df = load_attendance()
 
-# Display title and caption
 st.title("Attendance")
-st.caption("Fill the details below!")
+st.caption("Fill the details below!!")
 
-# Create input fields for attendance data
-attendance_id = st.number_input("Attendance ID", min_value=100, step=1)
-rollno = st.number_input("Roll Number", min_value=1, step=1)
-name = st.text_input("Student Name")
+att_id = st.number_input("Attendance id", min_value=100, step=1)
+rollno = st.number_input("Roll no", min_value=1, step=1, format="%d")
+name = st.text_input("Student name")
 
-# Handle form submission
-if st.button("Add Attendance"):
-    if attendance_id and rollno and name.strip():
-        new_entry = pd.DataFrame({
-            "id": [int(attendance_id)],
-            "rollno": [int(rollno)],
-            "name": [name.strip()],
-        })
+if st.button("Add attendance"):
+    if name.strip():
+        if int(att_id) in attendance_df["id"].astype(int).values:
+            st.error("This attendance id already exists. Use a different id.")
+        else:
+            new_row = pd.DataFrame({
+                "id": [int(att_id)],
+                "rollno": [int(rollno)],
+                "name": [name.strip()],
+                "date": [date.today().isoformat()],
+            })
 
-        attendance_df = pd.concat([new_entry, attendance_df], ignore_index=True)
-        attendance_df.to_csv(CSV_FILE, index=False)
+            attendance_df = pd.concat([attendance_df, new_row], ignore_index=True)
+            attendance_df.to_csv(CSV_FILE, index=False)
 
-        st.success("Attendance added successfully!")
-        st.write(attendance_df)
+            st.success("Attendance added successfully")
+            st.dataframe(attendance_df)
     else:
-        st.error("Please fill all the details.")
+        st.error("Please fill all the details")
